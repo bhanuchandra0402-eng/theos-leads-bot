@@ -1,0 +1,32 @@
+name: Reconcile Theos leads (6:30 PM IST)
+
+on:
+  # 13:00 UTC = 18:30 IST (IST is UTC+5:30, no DST)
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch: {}  # allows manually running it from the Actions tab
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run reconciliation
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON_B64 }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          # Flip these two repo *variables* (not secrets) to "false" / "true"
+          # only once you've reviewed dry-run output and confirmed Zoho scope.
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          ENABLE_ZOHO_WRITE: ${{ vars.ENABLE_ZOHO_WRITE || 'false' }}
+        run: python -m src.reconcile

@@ -1,0 +1,39 @@
+# Copy to config.yaml for local runs, or set these as env vars for
+# GitHub Actions / the webhook host (env vars take priority — see
+# src/config.py). Nothing here is a secret; secrets go in env vars only.
+
+sheet:
+  # Tab the webhook appends raw inbound WhatsApp messages to.
+  raw_intake_tab: "Raw Intake"
+  # Existing tracker tab this bot reconciles into. Must not be rewritten
+  # wholesale — only specific rows are updated/appended.
+  tracker_tab: "Theos leads by month"
+  # Column headers expected in tracker_tab's header row (row 1). Edit
+  # these to match the real sheet if names differ — the code looks up
+  # columns by header text, not position, so row/column order in the
+  # live sheet is never assumed.
+  tracker_columns:
+    date: "Date"
+    name: "Client Name"
+    phone: "Phone"
+    source_chat: "Source"
+    status: "Status"
+    file_created: "File Created"
+    notes: "Notes"
+
+# Only these two chats are treated as lead sources. Match is against the
+# WhatsApp contact/display name the Cloud API reports for the chat.
+approved_source_chats:
+  - "Theos"
+  - "Javeed Sir Theos lead"
+
+reconciliation:
+  # 6:30 PM IST, per JOY's note — the GitHub Actions cron (UTC) is set
+  # to match this; see .github/workflows/nightly-reconcile.yml.
+  run_time_ist: "18:30"
+  # While true: no writes to the tracker, no Zoho calls. Only a report
+  # of what *would* change. Flip via the DRY_RUN env var/secret.
+  dry_run_default: true
+
+zoho:
+  enabled_default: false
